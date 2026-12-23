@@ -47,3 +47,13 @@ The prebuilt `libneutts.so` (arm64-v8a) goes in `app/src/main/jniLibs/arm64-v8a/
 ```
 
 See `BUILD_NOTES.md` for the project layout and verification details.
+
+## Licenses & Attribution
+
+NeuVoice bundles components from [NeuTTS](https://github.com/neuphonic/neutts) by Neuphonic Limited:
+
+- **NeuTTS Mini 1 & NeuTTS runtime** (`libneutts.so`, the backbone and decoder models `neutts-backbone-q8_0.gguf` and `neutts-decoder-q8_0.gguf`, the stock `.mtv` voices, and the G2P data in `neutts-data/`) — Copyright Neuphonic Limited, licensed under the **NeuTTS Open License v1.1**. The full license text is in [`LICENSE_NEUTTS.txt`](LICENSE_NEUTTS.txt). It allows free non-commercial and research use, and commercial use by entities under US$1M annual revenue; larger commercial deployments need a paid license from Neuphonic.
+- **NeuTTS Voice Encoder** (`neutts-voice-encoder-q8_0.gguf`, derived from Qwen3-TTS by Alibaba Cloud) — Copyright Neuphonic Limited, licensed under the **Apache License 2.0 (full text in `LICENSE_APACHE_2.0.txt`)**.
+- **Stock voices** are made from recordings in Google FLEURS (CC BY 4.0) and Mozilla Common Voice (CC0 1.0).
+
+The same attributions and the full NeuTTS Open License v1.1 text are shown inside the app: tap the **Licenses** (info) icon in the top bar.

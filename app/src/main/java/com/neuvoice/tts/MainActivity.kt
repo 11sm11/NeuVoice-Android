@@ -18,11 +18,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -31,6 +34,8 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,6 +62,7 @@ import com.neuvoice.tts.engine.ExtractionState
 import com.neuvoice.tts.engine.NeuVoiceEngine
 import com.neuvoice.tts.engine.VoicePreferences
 import com.neuvoice.tts.ui.CloneUiState
+import com.neuvoice.tts.ui.LicensesDialog
 import com.neuvoice.tts.ui.CloneVoiceScreen
 import com.neuvoice.tts.ui.ImportMtvDialog
 import com.neuvoice.tts.ui.NeuVoiceTheme
@@ -84,6 +90,7 @@ class MainActivity : ComponentActivity() {
                 val extractionState by AssetExtractor.state.collectAsState()
 
                 var selectedTab by remember { mutableIntStateOf(0) }
+                var showLicenses by remember { mutableStateOf(false) }
                 var voices by remember { mutableStateOf<List<VoiceInfo>>(emptyList()) }
                 var activeVoiceId by remember { mutableStateOf(VoicePreferences.getActiveVoiceId(this)) }
                 var previewText by remember { mutableStateOf(LanguageMap.sampleText("en")) }
@@ -210,14 +217,26 @@ class MainActivity : ComponentActivity() {
                             title = { Text("NeuVoice", fontWeight = FontWeight.SemiBold) },
                             colors = TopAppBarDefaults.topAppBarColors(
                                 containerColor = MaterialTheme.colorScheme.surface
-                            )
+                            ),
+                            actions = {
+                                IconButton(onClick = { showLicenses = true }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = "Licenses"
+                                    )
+                                }
+                            }
                         )
                     }
                 ) { innerPadding ->
+                    if (showLicenses) {
+                        LicensesDialog(onDismiss = { showLicenses = false })
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
                     ) {
                         when (val st = extractionState) {
                             is ExtractionState.Idle,
