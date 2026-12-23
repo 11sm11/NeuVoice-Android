@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+app/build/
+app/src/main/obj/
+app/src/main/libs/
+captures/
+.cxx/
+.kotlin/
+
+# Gated NeuTTS model weights (download from Hugging Face; not committed)
+*.gguf
