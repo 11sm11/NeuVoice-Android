@@ -1,6 +1,8 @@
 # NeuVoice Android
 
-NeuVoice is an offline, on-device Android text-to-speech engine (`com.neuvoice.tts`) built on the NeuTTS native runtime. Nothing is sent to a server: synthesis and voice cloning run entirely on the phone.
+NeuVoice is an offline, on-device Android system text-to-speech engine (`com.neuvoice.tts`) powered by [**NeuTTS**](https://github.com/neuphonic/neutts) and [**NeuTTS Mini 1**](https://huggingface.co/neuphonic/neutts-mini-1) by Neuphonic — an amazing, fast, natural-sounding on-device TTS engine with local voice cloning. Nothing is sent to a server: synthesis and voice cloning run entirely on your phone.
+
+> **Quick install:** Prebuilt APKs on the [Releases](https://github.com/11sm11/NeuVoice-Android/releases) page are self-contained and already include all three `.gguf` model weights — just install and open.
 
 ## Features
 
@@ -32,7 +34,7 @@ NeuVoice is an offline, on-device Android text-to-speech engine (`com.neuvoice.t
 
 Requirements: JDK 17, Android SDK (platform 35, build-tools 35), Android NDK r30 (`30.0.16248370`). The native bridge is built with `ndk-build`, so no CMake install is needed.
 
-The NeuTTS model weights are gated on Hugging Face and are **not** included in this repository. After accepting the model terms, download these files from `neuphonic/neutts-mini-1` and place them in `app/src/main/assets/models/`:
+Prebuilt release APKs already bundle the models, while the git source tree keeps them out via `.gitignore`. If you are building from source, accept the model terms on [neuphonic/neutts-mini-1](https://huggingface.co/neuphonic/neutts-mini-1), download these files, and place them in `app/src/main/assets/models/`:
 
 - `neutts-backbone-q8_0.gguf`
 - `neutts-decoder-q8_0.gguf`
@@ -56,4 +58,4 @@ NeuVoice bundles components from [NeuTTS](https://github.com/neuphonic/neutts) b
 - **NeuTTS Voice Encoder** (`neutts-voice-encoder-q8_0.gguf`, derived from Qwen3-TTS by Alibaba Cloud) — Copyright Neuphonic Limited, licensed under the **Apache License 2.0 (full text in `LICENSE_APACHE_2.0.txt`)**.
 - **Stock voices** are made from recordings in Google FLEURS (CC BY 4.0) and Mozilla Common Voice (CC0 1.0).
 
-The same attributions and the full NeuTTS Open License v1.1 text are shown inside the app: tap the **Licenses** (info) icon in the top bar.
+The same attributions and the full texts of both the NeuTTS Open License v1.1 and Apache License 2.0 are shown inside the app: tap the **Licenses** (info) icon in the top bar.
