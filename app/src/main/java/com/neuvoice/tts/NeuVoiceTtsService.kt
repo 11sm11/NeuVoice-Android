@@ -51,7 +51,7 @@ class NeuVoiceTtsService : TextToSpeechService() {
 
     override fun onGetVoices(): List<Voice> {
         return try {
-            CustomVoiceStore.loadAllVoices(this)
+            val real = CustomVoiceStore.loadAllVoices(this)
                 .filter { it.isAvailable }
                 .map { voiceInfo ->
                     val tag = LanguageMap.localeTagFor(voiceInfo.language)
@@ -65,6 +65,19 @@ class NeuVoiceTtsService : TextToSpeechService() {
                         emptySet()
                     )
                 }
+            // Virtual per-language default voices ("neuvoice-default-<lang>") that always
+            // resolve to whichever voice is active in NeuVoice.
+            val defaults = LanguageMap.supportedCodes.sorted().map { code ->
+                Voice(
+                    VoiceRegistry.dynamicDefaultVoiceName(code),
+                    Locale.forLanguageTag(LanguageMap.localeTagFor(code)),
+                    Voice.QUALITY_HIGH,
+                    Voice.LATENCY_NORMAL,
+                    false,
+                    emptySet()
+                )
+            }
+            real + defaults
         } catch (e: Exception) {
             Log.e(TAG, "Failed to list voices", e)
             emptyList()
@@ -73,6 +86,7 @@ class NeuVoiceTtsService : TextToSpeechService() {
 
     override fun onIsValidVoiceName(voiceName: String?): Int {
         if (voiceName.isNullOrBlank()) return TextToSpeech.ERROR
+        if (VoiceRegistry.isDynamicDefaultVoiceName(voiceName)) return TextToSpeech.SUCCESS
         val all = CustomVoiceStore.loadAllVoices(this)
         return if (all.any { it.isAvailable && it.id.equals(voiceName, ignoreCase = true) }) {
             TextToSpeech.SUCCESS
@@ -83,6 +97,11 @@ class NeuVoiceTtsService : TextToSpeechService() {
 
     override fun onLoadVoice(voiceName: String?): Int {
         if (voiceName.isNullOrBlank()) return TextToSpeech.ERROR
+        if (VoiceRegistry.isDynamicDefaultVoiceName(voiceName)) {
+            val suffix = voiceName.trim().substringAfter('-', "").substringAfter('-', "")
+            LanguageMap.resolveNeuTtsLanguage(suffix)?.let { currentLanguage = it }
+            return TextToSpeech.SUCCESS
+        }
         val match = CustomVoiceStore.loadAllVoices(this)
             .firstOrNull { it.isAvailable && it.id.equals(voiceName, ignoreCase = true) }
             ?: return TextToSpeech.ERROR
@@ -92,14 +111,10 @@ class NeuVoiceTtsService : TextToSpeechService() {
 
     override fun onGetDefaultVoiceNameFor(lang: String?, country: String?, variant: String?): String? {
         val resolved = LanguageMap.resolveNeuTtsLanguage(lang, country, variant) ?: return null
-        val all = CustomVoiceStore.loadAllVoices(this)
-        val activeId = VoicePreferences.getActiveVoiceId(this)
-        return VoiceRegistry.pickVoiceForRequest(
-            voices = all,
-            activeVoiceId = activeId,
-            requestedVoiceName = null,
-            requestedLanguage = resolved
-        )?.id
+        // Return a virtual default voice name instead of the concrete active voice id.
+        // Android caches this name and sends it back as request.voiceName; a concrete id
+        // (e.g. "amelia") would override the voice later picked in NeuVoice.
+        return VoiceRegistry.dynamicDefaultVoiceName(resolved)
     }
 
     override fun onStop() {
