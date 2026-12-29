@@ -40,7 +40,41 @@ object TextChunker {
                 result.addAll(packPieces(pieces, paraLimit, CLAUSE_ENDERS))
             }
         }
-        return result
+        return startFirstChunkEarly(result)
+    }
+
+    /**
+     * Lowers time-to-first-audio on long text: if the first chunk packs several sentences, emit
+     * only its first sentence first; if it is a single long sentence packed from several clauses,
+     * emit only its first clause first. The remainder keeps its original order right after it.
+     * Short single-chunk texts never reach here, and sentences are never cut in half.
+     */
+    private fun startFirstChunkEarly(chunks: List<String>): List<String> {
+        if (chunks.size < 2) return chunks
+        val first = chunks[0]
+
+        var head: String? = null
+        val sentences = splitByDelimiters(first, SENTENCE_ENDERS)
+        if (sentences.size > 1) {
+            head = sentences[0]
+        } else if (!endsSentence(first)) {
+            // Only a fragment of an over-long sentence (split at clause boundaries) is broken
+            // down further; a complete sentence that simply starts a longer text stays whole.
+            val clauses = splitByDelimiters(first, CLAUSE_ENDERS)
+            if (clauses.size > 1) head = clauses[0]
+        }
+        if (head == null) return chunks
+
+        val headTrimmed = head.trim()
+        if (headTrimmed.isEmpty() || headTrimmed.length >= first.length) return chunks
+        val rest = first.substring(headTrimmed.length).trim()
+        if (rest.isEmpty()) return chunks
+
+        val out = ArrayList<String>(chunks.size + 1)
+        out.add(headTrimmed)
+        out.add(rest)
+        for (i in 1 until chunks.size) out.add(chunks[i])
+        return out
     }
 
     /**
@@ -280,6 +314,12 @@ object TextChunker {
             code in 0x3400..0x4DBF ||    // CJK Ext A
             code in 0x4E00..0x9FFF ||    // CJK Unified Ideographs
             code in 0xAC00..0xD7AF       // Hangul Syllables
+    }
+
+    private fun endsSentence(chunk: String): Boolean {
+        var i = chunk.length - 1
+        while (i >= 0 && chunk[i] in CLOSING_PUNCT) i--
+        return i >= 0 && chunk[i] in SENTENCE_ENDERS
     }
 
     private fun endsWithCjk(sb: CharSequence): Boolean =

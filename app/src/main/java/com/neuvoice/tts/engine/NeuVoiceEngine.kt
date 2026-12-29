@@ -205,19 +205,21 @@ object NeuVoiceEngine {
 
         val cutShortOut = booleanArrayOf(false)
         var emittedAny = false
-        val buffered = if (applyTimeScale) mutableListOf<ShortArray>() else null
+        var deliveryFailed = false
+        // Speech rate != 1.0: scale incrementally so audio is delivered while the chunk is still
+        // being synthesized, instead of buffering the whole chunk first.
+        val scaler = if (applyTimeScale) TimeScaler.Stream(rate, NeuTtsNative.SAMPLE_RATE) else null
 
         val callback = object : NeuTtsNative.AudioStreamCallback {
             override fun onAudio(pcm: ShortArray): Boolean {
                 if (cancelFlag.get()) return false
                 if (pcm.isEmpty()) return true
-                if (buffered != null) {
-                    buffered.add(pcm)
-                    return true
-                } else {
-                    emittedAny = true
-                    return onPcmChunk(pcm)
-                }
+                val toDeliver = if (scaler != null) scaler.push(pcm) else pcm
+                if (toDeliver.isEmpty()) return true
+                emittedAny = true
+                val ok = onPcmChunk(toDeliver)
+                if (!ok) deliveryFailed = true
+                return ok
             }
         }
 
@@ -246,8 +248,10 @@ object NeuVoiceEngine {
             }
         }
 
-        // If we buffered (rate != 1.0) and the chunk hit the 30 s limit, discard & split cleanly.
-        if (status == NeuTtsNative.NEUTTS_OK && wasCutShort && buffered != null && depth < MAX_SPLIT_DEPTH) {
+        // If we are time-scaling (rate != 1.0) and the chunk hit the 30 s limit before any scaled
+        // audio was delivered, discard & split cleanly. Once audio has been delivered it cannot be
+        // taken back, so keep it (same as the rate == 1.0 streaming path).
+        if (status == NeuTtsNative.NEUTTS_OK && wasCutShort && scaler != null && !emittedAny && depth < MAX_SPLIT_DEPTH) {
             val parts = TextChunker.splitFurther(chunk)
             if (parts.size > 1) {
                 Log.w(TAG, "Chunk cut short (len=${chunk.length}); splitting into ${parts.size} and retrying")
@@ -262,18 +266,17 @@ object NeuVoiceEngine {
             return SynthesisResult(success = false, cutShort = wasCutShort, errorMessage = err)
         }
 
-        if (buffered != null && buffered.isNotEmpty()) {
-            val total = buffered.sumOf { it.size }
-            val merged = ShortArray(total)
-            var pos = 0
-            for (arr in buffered) {
-                System.arraycopy(arr, 0, merged, pos, arr.size)
-                pos += arr.size
-            }
-            val scaled = TimeScaler.scale(merged, NeuTtsNative.SAMPLE_RATE, rate)
-            val ok = onPcmChunk(scaled)
-            if (!ok || cancelFlag.get()) {
-                return SynthesisResult(success = false, cancelled = true, cutShort = wasCutShort)
+        if (scaler != null && deliveryFailed) {
+            return SynthesisResult(success = false, cancelled = true, cutShort = wasCutShort)
+        }
+
+        if (scaler != null) {
+            val tail = scaler.flush()
+            if (tail.isNotEmpty()) {
+                val ok = onPcmChunk(tail)
+                if (!ok || cancelFlag.get()) {
+                    return SynthesisResult(success = false, cancelled = true, cutShort = wasCutShort)
+                }
             }
         }
 
