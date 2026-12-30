@@ -1,6 +1,9 @@
 package com.neuvoice.tts
 
 import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.Build
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +36,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
@@ -78,11 +83,34 @@ class MainActivity : ComponentActivity() {
     private val previewPlayer = AudioPreviewPlayer()
     private val audioRecorder = AudioRecorder(sampleRate = 24000, maxDurationSeconds = 20)
     private var previewJob: Job? = null
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "neuvoice_background",
+                "NeuVoice background speech",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Silent notifications for NeuVoice background speech"
+                setSound(null, null)
+                enableVibration(false)
+                enableLights(false)
+            }
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        }
+
+        val notificationPrefs = getSharedPreferences("neuvoice_permissions", MODE_PRIVATE)
+        val showInitialNotificationPrompt = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !notificationPrefs.getBoolean("notif_prompt_shown", false)
 
         setContent {
             NeuVoiceTheme(darkTheme = true) {
@@ -229,6 +257,35 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) { innerPadding ->
+                    var showNotificationPrompt by remember { mutableStateOf(showInitialNotificationPrompt) }
+                    if (showNotificationPrompt) {
+                        val dismissNotificationPrompt = {
+                            notificationPrefs.edit().putBoolean("notif_prompt_shown", true).apply()
+                            showNotificationPrompt = false
+                        }
+                        AlertDialog(
+                            onDismissRequest = dismissNotificationPrompt,
+                            title = { Text("Allow notifications?") },
+                            text = {
+                                Text(
+                                    "NeuVoice asks for notification permission to help prevent Android from restricting or stopping background speech when the screen is off. " +
+                                        "You can skip this now or enable it anytime from the Help Guide under Info."
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    dismissNotificationPrompt()
+                                    notificationPrefs.edit().putBoolean("notification_permission_requested", true).apply()
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                }) { Text("Allow") }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = dismissNotificationPrompt) { Text("Not now") }
+                            }
+                        )
+                    }
                     if (showLicenses) {
                         LicensesDialog(onDismiss = { showLicenses = false })
                     }
