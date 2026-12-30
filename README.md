@@ -11,8 +11,9 @@ NeuVoice is an offline, on-device Android system text-to-speech engine (`com.neu
 - **22 stock voices** (with language and gender labels), plus custom voices.
 - **On-device voice cloning.** Record 3–15 seconds from the microphone or import an audio file, type the transcript of what is said, and NeuVoice creates a new `.mtv` voice on the phone.
 - **Import `.mtv` voices**, and preview, select, share/export or delete custom voices.
-- **Long text** is split at sentence boundaries, so text longer than NeuTTS's ~30 s per-call limit is spoken in full.
-- **Speech rate.** Android's speech-rate setting is applied with a lightweight pitch-preserving time-scale (clamped to 0.5x–2x).
+- **Streaming synthesis & long text.** Audio streams as it is generated (including at custom speech rates) and long text is split at sentence boundaries with fast first-chunk startup for smooth reading in e-book readers.
+- **Speech rate.** Android's speech-rate setting is applied with a streaming pitch-preserving time-scale (clamped to 0.5x–2x).
+- **Built-in Help Guide.** Tap the **Info** icon in the top bar for step-by-step default TTS setup, battery optimization shortcuts for screen-off playback, and notification permission controls.
 - arm64-v8a only, Android 8.0 (API 26) or newer. Output is 24 kHz 16-bit mono PCM.
 
 ## Set NeuVoice as the phone's TTS engine
@@ -21,6 +22,14 @@ NeuVoice is an offline, on-device Android system text-to-speech engine (`com.neu
 2. In the app, tap **Open Android TTS Settings** (or go to Android **Settings › Text-to-speech output**).
 3. Choose **NeuVoice** as the preferred engine.
 4. Pick a voice in the NeuVoice app's **Voices** tab; tap a voice to make it the active system voice, and use the play button to preview it.
+
+## Battery optimization & background playback
+
+To keep NeuVoice speaking smoothly when the screen turns off (especially in e-book readers):
+
+1. Open NeuVoice and tap the **Info** icon in the top bar to open the **Help Guide**.
+2. Tap **Battery settings** and set NeuVoice's battery usage to **Unrestricted** (or disable battery optimization for NeuVoice).
+3. On Android 13+, you can also allow **Notification permission** (prompted once on first launch, or anytime from the Info Help Guide) to help prevent the system from restricting background use.
 
 ## Clone a voice
 
@@ -58,4 +67,4 @@ NeuVoice bundles components from [NeuTTS](https://github.com/neuphonic/neutts) b
 - **NeuTTS Voice Encoder** (`neutts-voice-encoder-q8_0.gguf`, derived from Qwen3-TTS by Alibaba Cloud) — Copyright Neuphonic Limited, licensed under the **Apache License 2.0 (full text in `LICENSE_APACHE_2.0.txt`)**.
 - **Stock voices** are made from recordings in Google FLEURS (CC BY 4.0) and Mozilla Common Voice (CC0 1.0).
 
-The same attributions and the full texts of both the NeuTTS Open License v1.1 and Apache License 2.0 are shown inside the app: tap the **Licenses** (info) icon in the top bar.
+The same attributions and the full texts of both the NeuTTS Open License v1.1 and Apache License 2.0 are shown inside the app below the Help Guide: tap the **Info** icon in the top bar.
