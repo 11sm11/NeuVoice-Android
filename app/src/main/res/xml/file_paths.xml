@@ -3,4 +3,5 @@
     <files-path
         name="custom_voices"
         path="neutts/custom_voices/" />
+    <cache-path name="shared_voices" path="shared_voices/" />
 </paths>

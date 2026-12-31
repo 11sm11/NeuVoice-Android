@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -61,6 +63,7 @@ import com.neuvoice.tts.audio.AudioPreviewPlayer
 import com.neuvoice.tts.audio.AudioRecorder
 import com.neuvoice.tts.core.LanguageMap
 import com.neuvoice.tts.core.VoiceInfo
+import com.neuvoice.tts.core.VoiceShareHelper
 import com.neuvoice.tts.engine.AssetExtractor
 import com.neuvoice.tts.engine.CustomVoiceStore
 import com.neuvoice.tts.engine.ExtractionState
@@ -532,11 +535,30 @@ class MainActivity : ComponentActivity() {
         val file = File(voice.filePath)
         if (!file.exists()) return
         val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/octet-stream"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "${voice.name}.mtv")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val transcriptFile = VoiceShareHelper.writeTranscriptFile(cacheDir, file, voice)
+        val intent = if (transcriptFile != null) {
+            val txtUri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", transcriptFile)
+            val clipboard = getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(
+                ClipData.newPlainText("${voice.name} reference transcript", voice.transcript)
+            )
+            Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = "*/*"
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(uri, txtUri))
+                putExtra(Intent.EXTRA_SUBJECT, voice.name)
+                putExtra(Intent.EXTRA_TEXT, VoiceShareHelper.shareText(voice))
+                clipData = ClipData.newRawUri(voice.name, uri).apply {
+                    addItem(ClipData.Item(txtUri))
+                }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            Intent(Intent.ACTION_SEND).apply {
+                type = "application/octet-stream"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "${voice.name}.mtv")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
         }
         startActivity(Intent.createChooser(intent, "Share ${voice.name}"))
     }

@@ -11,6 +11,7 @@ NeuVoice is an offline, on-device Android system text-to-speech engine (`com.neu
 - **22 stock voices** (with language and gender labels), plus custom voices.
 - **On-device voice cloning.** Record 3–15 seconds from the microphone or import an audio file, type the transcript of what is said, and NeuVoice creates a new `.mtv` voice on the phone.
 - **Import `.mtv` voices**, and preview, select, share/export or delete custom voices.
+- **Share custom voices with transcripts.** Tap **Share** on a custom voice to export both the `.mtv` file and its `_transcript.txt` reference transcript (the transcript is also copied to the clipboard), making it easy to import on another Android or Windows device.
 - **Streaming synthesis & long text.** Audio streams as it is generated (including at custom speech rates) and long text is split at sentence boundaries with fast first-chunk startup for smooth reading in e-book readers.
 - **Speech rate.** Android's speech-rate setting is applied with a streaming pitch-preserving time-scale (clamped to 0.5x–2x).
 - **Built-in Help Guide.** Tap the **Info** icon in the top bar for step-by-step default TTS setup, battery optimization shortcuts for screen-off playback, and notification permission controls.
