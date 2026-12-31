@@ -88,7 +88,8 @@ class NeuVoiceTtsService : TextToSpeechService() {
         if (voiceName.isNullOrBlank()) return TextToSpeech.ERROR
         if (VoiceRegistry.isDynamicDefaultVoiceName(voiceName)) return TextToSpeech.SUCCESS
         val all = CustomVoiceStore.loadAllVoices(this)
-        return if (all.any { it.isAvailable && it.id.equals(voiceName, ignoreCase = true) }) {
+        return if (all.any { it.isAvailable && it.id.equals(voiceName, ignoreCase = true) } ||
+            VoiceRegistry.findReplacement(all, voiceName) != null) {
             TextToSpeech.SUCCESS
         } else {
             TextToSpeech.ERROR
@@ -103,7 +104,10 @@ class NeuVoiceTtsService : TextToSpeechService() {
             return TextToSpeech.SUCCESS
         }
         val match = CustomVoiceStore.loadAllVoices(this)
-            .firstOrNull { it.isAvailable && it.id.equals(voiceName, ignoreCase = true) }
+            .let { all ->
+                all.firstOrNull { it.isAvailable && it.id.equals(voiceName, ignoreCase = true) }
+                    ?: VoiceRegistry.findReplacement(all, voiceName)
+            }
             ?: return TextToSpeech.ERROR
         currentLanguage = match.language
         return TextToSpeech.SUCCESS

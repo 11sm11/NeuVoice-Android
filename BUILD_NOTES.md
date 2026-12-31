@@ -8,11 +8,11 @@ NeuVoice (`com.neuvoice.tts`) is a fully offline, on-device Android `TextToSpeec
 
 - `app/src/main/cpp/` — NDK `ndk-build` JNI bridge (`neuvoice_jni.c`, `Android.mk`, `Application.mk`, `include/neutts.h`) linked against prebuilt `libneutts.so` with `-Wl,-z,max-page-size=16384`.
 - `app/src/main/jniLibs/arm64-v8a/libneutts.so` — prebuilt NeuTTS runtime (telemetry stub excluded).
-- `app/src/main/assets/` — bundled uncompressed (`.gguf`, `.mtv`, `.bin`) models, `neutts-data/`, 22 stock `.mtv` voices + `voices.json`, and `asset_manifest.txt` for version-stamped extraction with exact byte progress.
+- `app/src/main/assets/` — bundled uncompressed (`.gguf`, `.mtv`, `.bin`) models, `neutts-data/`, 20 stock `.mtv` voices + `voices.json`, and `asset_manifest.txt` for version-stamped extraction with exact byte progress.
 - `app/src/main/java/com/neuvoice/tts/core/` — pure Kotlin, JVM-testable modules:
   - `LanguageMap.kt` — ISO-3 / ISO-2 locale resolution and Android TTS availability mapping (`en`, `en-GB`, `fr`, `de`, `es`, `pt`, `it`, `ko`, `zh`; Japanese unavailable due to missing dictionary).
   - `TextChunker.kt` — conservative sentence/clause/word/CJK chunking under NeuTTS's 30 s synthesis limit, plus recursive `splitFurther()` for overlong/cut-short retries.
-  - `VoiceRegistry.kt` — `voices.json` and `custom_voices.json` parsing/serialization, bundled gender table for the 22 stock voices, and request voice selection fallback logic.
+  - `VoiceRegistry.kt` — `voices.json` and `custom_voices.json` parsing/serialization, bundled gender table for the 20 stock voices, and request voice selection fallback logic.
   - `PcmAudio.kt` — float/int16 PCM conversions, mono downmix, and WAV header encode/decode helpers.
   - `TimeScaler.kt` — lightweight WSOLA (overlap-add) speech-rate scaler for mono 16-bit PCM.
 - `app/src/main/java/com/neuvoice/tts/engine/` — JNI wrapper (`NeuTtsNative`), thread-safe version-stamped `AssetExtractor`, `VoicePreferences`, `CustomVoiceStore`, and serialized singleton `NeuVoiceEngine` (one lock for all model calls, `AtomicBoolean` cancellation flag).

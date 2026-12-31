@@ -1,34 +1,32 @@
-models/neutts-backbone-q8_0.gguf	54083840
-models/neutts-decoder-q8_0.gguf	24452704
-models/neutts-voice-encoder-q8_0.gguf	49207712
-neutts-data/base/acronyms.txt	249
-neutts-data/english/acronyms.txt	447
-neutts-data/french/acronyms.txt	26
-neutts-data/german/acronyms.txt	208
-neutts-data/korean/acronyms.txt	40
-neutts-data/portuguese/acronyms.txt	32
-neutts-data/spanish/acronyms.txt	48
-neutts-data/zh_g2p.bin	14364384
-voices/amelia.mtv	88376
-voices/beatriz.mtv	96608
-voices/camille.mtv	80180
-voices/carmen.mtv	88340
-voices/chloe.mtv	100728
-voices/diego.mtv	98628
-voices/felix.mtv	98676
-voices/giulia.mtv	94520
-voices/hao.mtv	98748
-voices/haruka.mtv	96592
-voices/jonas.mtv	82200
-voices/junho.mtv	92480
-voices/kenji.mtv	86376
-voices/lena.mtv	90368
-voices/louis.mtv	80144
-voices/lucia.mtv	86332
-voices/marco.mtv	80156
-voices/mei.mtv	92596
-voices/minji.mtv	90376
-voices/oscar.mtv	92468
-voices/rafael.mtv	80120
-voices/voices.json	2351
-voices/wei.mtv	88508
+models/neutts-backbone-q8_0.gguf	54083840	03385d49ed39ff33cb560cb996b4d687c2bd504d9f9cc4bc1e829ee6deb7c119
+models/neutts-decoder-q8_0.gguf	24452704	3d08dd4dc9ba827b15aa14dc6e3f84bf5fee78d72f4e70ceb204090025bdc72d
+models/neutts-voice-encoder-q8_0.gguf	49207712	716fae94ff76eabd4dca162e6b07f37f4c8b020478bf67ee84dc0b7f9a7a4f08
+neutts-data/base/acronyms.txt	249	9e653d0477290c36e0570901d3f6dbf35f369e06aa551dc23770bb700e154555
+neutts-data/english/acronyms.txt	447	8e4a9a8337bda4ae2a708e32fba44eb5ac858e1200830604634dedad0e613251
+neutts-data/french/acronyms.txt	26	2da5437f5870ee8d32b98f4af14c9a76a5f4decee87497c16611d4a43a7ba33c
+neutts-data/german/acronyms.txt	208	9d1e2f5bc7c544f5348f96241828e64300cd8ca53f122023d736a7879e025678
+neutts-data/korean/acronyms.txt	40	6b31155fc7cf4154190f8391f64dd917f2729164979dfb228982a09b4203ec71
+neutts-data/portuguese/acronyms.txt	32	e3c7292c00a8ddc6f11789fceac7a6383c5810e729da96206b1cd1db9a47ba1a
+neutts-data/spanish/acronyms.txt	48	794cea3e618ce1e161112667bd16ba4a1deffaff3eb6f555b2bb46139caf45bc
+neutts-data/zh_g2p.bin	14364384	07db49a42334a808513a469bdc49d0b710fbabf855e69af0b8482a3f8c2aee30
+voices/arthur.mtv	57572	695b56bd17746bbe4a361a767b16325086f1c80012b412a7e71ca403f6152b65
+voices/camille.mtv	80180	40803ece455a4b124c60212cee381cecb121b52a790bd5ebd4b898ee49b962a0
+voices/elise.mtv	86300	20858b7ca7064ee1c8b44224b1f1870ec3fa6598b41e95635b438256ccd3c3c4
+voices/giulia.mtv	94520	997a2f16a32c73a2d1cc2d9454d27bf46f06d3ffbbf8bd81b003fe9660e5e3c8
+voices/haruka.mtv	96592	a36b4389780693d10860b75aa97248b5e6412c4f551c194b96542c496ab1165d
+voices/javier.mtv	82172	df9b1f828d97fc0dc2b7f80230481dc4ca28b8c43a0f584d05a091a744efe669
+voices/jonas.mtv	82200	d786538fcb55b40fbfd677c56332b15f49d9d0dd5dc8e7e1f081404aa1c9d0c2
+voices/jun.mtv	84380	340f5914012af3228d533ec9e0a46480966653b01b51673e64b5c8744ae3ca02
+voices/junho.mtv	92480	23be50ea64bec5ad09e2f0cd9858e066af330e5c39a239657ec90d8d927cbcdf
+voices/lena.mtv	90368	c87c646086f377028a60ca9fac779ec1f45180f9f8c6570dd107aa53677efb63
+voices/lin.mtv	96704	f28e145a4f805ae203ab2c3ec74643fc57718c128a0102a35874d84492d9826d
+voices/louis.mtv	80144	695f293111e0cb258c0b1f9384f84c8825c9d9c255ea140c8da04462710a25bf
+voices/luca.mtv	100684	3bb79714f5f401de67c82b89358d4b4320a4f41d3bd252f5e59e6d8b4b1169f7
+voices/minji.mtv	90376	1a80ca5b32a7c29dd18b892be07ab21c6abacbcdab50291b67402de67fdfa1b7
+voices/nora.mtv	88424	1e4c43d6a50ba9e9f0c074ce9383d772e352a80f75b6c2a681a1a3d8073fb361
+voices/rafael.mtv	80120	03527b14499caf0c7a2a5f3860605670b00c55a6ffc57b33d8220534bb60ee31
+voices/ren.mtv	88424	fb2d3517ef2ab025ba3a7eb55a03b7a05619ea6ca3d7b9b5055d012a5a06010d
+voices/sofia.mtv	82208	9e86ff5e25ab002020fd31c07bbdfae3a9909e4df8074e5e0473491bff7a53d8
+voices/valeria.mtv	90380	cd31af6843e7782edeaef8fd7d22e77b96b0254d98ef2aff7705c808411204c2
+voices/voices.json	2166	dec4a3f79b88b61890e405d55a214438df47659c8baa5d3a3135744fd198c4c8
+voices/wei.mtv	88508	cc5b07399c4ed3b24f3c9be91e3d8d4f5c045bae2b9ea690cff7417f5181c1f8

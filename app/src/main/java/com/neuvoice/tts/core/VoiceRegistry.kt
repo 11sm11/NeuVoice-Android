@@ -17,33 +17,67 @@ data class VoiceInfo(
 )
 
 object VoiceRegistry {
+    const val DEFAULT_STOCK_VOICE_ID = "arthur"
+
     /**
-     * Genders for the 22 bundled stock voices from VOICES.md.
+     * Genders for the 20 bundled stock voices from VOICES.md.
      */
     val stockGenders: Map<String, String> = mapOf(
-        "amelia" to "female",
-        "oscar" to "male",
+        "arthur" to "male",
+        "nora" to "female",
         "jonas" to "male",
-        "lucia" to "female",
-        "camille" to "female",
-        "wei" to "male",
         "lena" to "female",
-        "felix" to "male",
-        "carmen" to "female",
-        "diego" to "male",
-        "chloe" to "female",
+        "javier" to "male",
+        "valeria" to "female",
+        "camille" to "female",
         "louis" to "male",
+        "elise" to "female",
         "giulia" to "female",
-        "marco" to "male",
+        "luca" to "male",
         "haruka" to "female",
-        "kenji" to "male",
+        "ren" to "male",
         "minji" to "female",
         "junho" to "male",
         "rafael" to "male",
-        "beatriz" to "female",
-        "mei" to "female",
-        "hao" to "male"
+        "sofia" to "female",
+        "wei" to "male",
+        "lin" to "female",
+        "jun" to "male",
     )
+
+    /** Stock voices removed in NeuTTS 2.1.0 and their recommended replacements. */
+    val replacedStockVoices: Map<String, String> = mapOf(
+        "amelia" to "nora",
+        "oscar" to "arthur",
+        "lucia" to "valeria",
+        "felix" to "jonas",
+        "carmen" to "valeria",
+        "diego" to "javier",
+        "chloe" to "elise",
+        "marco" to "luca",
+        "kenji" to "ren",
+        "beatriz" to "sofia",
+        "mei" to "lin",
+        "hao" to "jun",
+    )
+
+    /** Maps a saved preference to a current stock voice, preserving custom voices. */
+    fun migrateVoiceId(id: String?): String {
+        if (id == null) return DEFAULT_STOCK_VOICE_ID
+        replacedStockVoices[id]?.let { return it }
+        if (id in stockGenders || id.startsWith("custom_")) return id
+        return DEFAULT_STOCK_VOICE_ID
+    }
+
+    /** Resolves a replaced stock voice or an Android TTS name for one. */
+    fun findReplacement(voices: List<VoiceInfo>, name: String?): VoiceInfo? {
+        if (name == null) return null
+        val n = name.trim().lowercase(Locale.ROOT)
+        val replacement = replacedStockVoices[n]
+            ?: replacedStockVoices[n.removePrefix("neuvoice-")]
+            ?: return null
+        return voices.firstOrNull { it.isStock && it.isAvailable && it.id == replacement }
+    }
 
     fun parseStockVoicesJson(
         jsonText: String,
@@ -177,22 +211,25 @@ object VoiceRegistry {
                     "neuvoice-${it.id}".equals(req, ignoreCase = true)
             }
             if (match != null) return match
+            findReplacement(available, req)?.let { return it }
         }
 
         val active = activeVoiceId?.let { id ->
-            available.firstOrNull { it.id == id }
+            available.firstOrNull { it.id == id } ?: findReplacement(available, id)
         }
+        val fallback = available.firstOrNull { it.isStock && it.id == DEFAULT_STOCK_VOICE_ID }
+            ?: available.first()
 
         if (followsActive) {
             if (active != null) return active
             if (!requestedLanguage.isNullOrBlank()) {
                 languageMatch(available, requestedLanguage)?.let { return it }
             }
-            return available.first()
+            return fallback
         }
 
         if (requestedLanguage.isNullOrBlank()) {
-            return active ?: available.first()
+            return active ?: fallback
         }
 
         val targetBase = LanguageMap.baseLanguage(requestedLanguage)
@@ -200,7 +237,7 @@ object VoiceRegistry {
             return active
         }
 
-        return languageMatch(available, requestedLanguage) ?: active ?: available.first()
+        return languageMatch(available, requestedLanguage) ?: active ?: fallback
     }
 
     private fun languageMatch(available: List<VoiceInfo>, requestedLanguage: String): VoiceInfo? {

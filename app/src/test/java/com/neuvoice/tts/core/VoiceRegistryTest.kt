@@ -9,8 +9,8 @@ import org.junit.Test
 class VoiceRegistryTest {
     private val sampleStockJson = """
         {
-          "amelia": {"language": "en", "transcript": "Sample English transcript."},
-          "oscar":  {"language": "en", "transcript": "Another English transcript."},
+          "nora": {"language": "en", "transcript": "Sample English transcript."},
+          "arthur":  {"language": "en", "transcript": "Another English transcript."},
           "camille":{"language": "fr", "transcript": "Exemple de transcription."},
           "haruka": {"language": "ja", "transcript": "この共鳴では"},
           "wei":    {"language": "zh", "transcript": "原子如此微小", "gender": "male"}
@@ -22,12 +22,12 @@ class VoiceRegistryTest {
         val voices = VoiceRegistry.parseStockVoicesJson(sampleStockJson, "/data/voices")
         assertEquals(5, voices.size)
 
-        val amelia = voices.first { it.id == "amelia" }
-        assertEquals("female", amelia.gender)
-        assertEquals("en", amelia.language)
-        assertTrue(amelia.isStock)
-        assertTrue(amelia.isAvailable)
-        assertTrue(amelia.filePath.endsWith("amelia.mtv"))
+        val nora = voices.first { it.id == "nora" }
+        assertEquals("female", nora.gender)
+        assertEquals("en", nora.language)
+        assertTrue(nora.isStock)
+        assertTrue(nora.isAvailable)
+        assertTrue(nora.filePath.endsWith("nora.mtv"))
 
         val haruka = voices.first { it.id == "haruka" }
         assertEquals("female", haruka.gender)
@@ -62,21 +62,21 @@ class VoiceRegistryTest {
         val voices = VoiceRegistry.parseStockVoicesJson(sampleStockJson, "/voices")
 
         // Explicit voice name wins.
-        val explicit = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "amelia", requestedVoiceName = "oscar", requestedLanguage = "en")
-        assertEquals("oscar", explicit?.id)
+        val explicit = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "nora", requestedVoiceName = "arthur", requestedLanguage = "en")
+        assertEquals("arthur", explicit?.id)
 
         // Matching language keeps active voice (en-GB matches base "en").
-        val activeGb = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "amelia", requestedLanguage = "en-GB")
-        assertEquals("amelia", activeGb?.id)
+        val activeGb = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "nora", requestedLanguage = "en-GB")
+        assertEquals("nora", activeGb?.id)
 
         // No voice name means "use the active voice", even if its language differs.
-        val french = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "amelia", requestedLanguage = "fr")
-        assertEquals("amelia", french?.id)
+        val french = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "nora", requestedLanguage = "fr")
+        assertEquals("nora", french?.id)
 
         // Unavailable language falls back to active voice.
-        val fallback = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "amelia", requestedLanguage = "ja")
+        val fallback = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "nora", requestedLanguage = "ja")
         assertNotNull(fallback)
-        assertEquals("amelia", fallback?.id)
+        assertEquals("nora", fallback?.id)
     }
 @Test
     fun dynamicDefaultVoiceNameResolvesToActiveVoiceAndFollowsChanges() {
@@ -85,18 +85,18 @@ class VoiceRegistryTest {
         assertEquals("neuvoice-default-en-GB", VoiceRegistry.dynamicDefaultVoiceName("en-GB"))
         assertTrue(VoiceRegistry.isDynamicDefaultVoiceName("neuvoice-default"))
         assertTrue(VoiceRegistry.isDynamicDefaultVoiceName("NEUVOICE-DEFAULT-EN"))
-        assertFalse(VoiceRegistry.isDynamicDefaultVoiceName("oscar"))
+        assertFalse(VoiceRegistry.isDynamicDefaultVoiceName("arthur"))
         assertFalse(VoiceRegistry.isDynamicDefaultVoiceName(null))
 
-        val first = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "amelia", requestedVoiceName = "neuvoice-default-en", requestedLanguage = "en")
-        assertEquals("amelia", first?.id)
+        val first = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "nora", requestedVoiceName = "neuvoice-default-en", requestedLanguage = "en")
+        assertEquals("nora", first?.id)
 
         // Switching the active voice takes effect on the next request with the same cached default name.
-        val switched = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "oscar", requestedVoiceName = "neuvoice-default-en", requestedLanguage = "en")
-        assertEquals("oscar", switched?.id)
+        val switched = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "arthur", requestedVoiceName = "neuvoice-default-en", requestedLanguage = "en")
+        assertEquals("arthur", switched?.id)
 
-        val bare = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "oscar", requestedVoiceName = "neuvoice-default", requestedLanguage = "en")
-        assertEquals("oscar", bare?.id)
+        val bare = VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "arthur", requestedVoiceName = "neuvoice-default", requestedLanguage = "en")
+        assertEquals("arthur", bare?.id)
     }
 
     @Test
@@ -126,7 +126,7 @@ class VoiceRegistryTest {
     fun nullOrBlankVoiceNameResolvesToActiveVoice() {
         val voices = VoiceRegistry.parseStockVoicesJson(sampleStockJson, "/voices")
         assertEquals("camille", VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "camille", requestedVoiceName = null, requestedLanguage = "en")?.id)
-        assertEquals("oscar", VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "oscar", requestedVoiceName = "  ", requestedLanguage = "fr")?.id)
+        assertEquals("arthur", VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "arthur", requestedVoiceName = "  ", requestedLanguage = "fr")?.id)
     }
 
     @Test
@@ -139,7 +139,7 @@ class VoiceRegistryTest {
     @Test
     fun explicitVoiceNameStillOverridesActiveVoice() {
         val voices = VoiceRegistry.parseStockVoicesJson(sampleStockJson, "/voices")
-        assertEquals("oscar", VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "camille", requestedVoiceName = "oscar", requestedLanguage = "en")?.id)
+        assertEquals("arthur", VoiceRegistry.pickVoiceForRequest(voices, activeVoiceId = "camille", requestedVoiceName = "arthur", requestedLanguage = "en")?.id)
 
         val custom = VoiceInfo(
             id = "custom_narrator_123456",
@@ -151,6 +151,6 @@ class VoiceRegistryTest {
             isStock = false,
             isAvailable = true
         )
-        assertEquals("custom_narrator_123456", VoiceRegistry.pickVoiceForRequest(voices + custom, activeVoiceId = "amelia", requestedVoiceName = "custom_narrator_123456", requestedLanguage = "fr")?.id)
+        assertEquals("custom_narrator_123456", VoiceRegistry.pickVoiceForRequest(voices + custom, activeVoiceId = "nora", requestedVoiceName = "custom_narrator_123456", requestedLanguage = "fr")?.id)
     }
 }

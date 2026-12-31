@@ -204,7 +204,15 @@ fun LicensesDialog(onDismiss: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = "Stock voices are made from recordings in Google FLEURS (CC BY 4.0) and " +
-                        "Mozilla Common Voice (CC0 1.0).",
+                        "the VCTK Corpus 0.92 (CC BY 4.0, Yamagishi, Veaux and MacDonald, University of Edinburgh). " +
+                        "FLEURS transcripts are from FLoRes, Meta (CC BY-SA 4.0).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "KleidiAI (Copyright 2024-2026 Arm Limited and/or its affiliates, and 2026 Fujitsu Limited) " +
+                        "is licensed under the Apache License 2.0.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
