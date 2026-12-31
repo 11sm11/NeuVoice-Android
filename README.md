@@ -4,6 +4,8 @@ NeuVoice is an offline, on-device Android system text-to-speech engine (`com.neu
 
 > **Quick install:** Prebuilt APKs on the [Releases](https://github.com/11sm11/NeuVoice-Android/releases) page are self-contained and already include all three `.gguf` model weights — just install and open.
 
+> **Looking for Windows desktop / SAPI 5?** Check out [NeuVoice Windows](https://github.com/11sm11/NeuVoice-Windows) — shares `.mtv` custom voices with Android.
+
 ## Features
 
 - **Android system TTS engine.** NeuVoice registers as a `TextToSpeechService`, so any app that uses Android text-to-speech can speak through it.
